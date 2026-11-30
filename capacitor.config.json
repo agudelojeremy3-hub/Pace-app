@@ -1,0 +1,8 @@
+{
+  "appId": "com.pace.tracker",
+  "appName": "PACE",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
