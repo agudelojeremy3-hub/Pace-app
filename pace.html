@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es" data-theme="auto"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PACE</title>
+<style>
+:root{--bg:#EDF1F0;--card:#fff;--ink:#10201C;--mute:#5E6F6A;--line:#D8E0DD;--acc:#FF5A1F;--stop:#C62828}
+:root[data-theme=dark]{--bg:#0E1715;--card:#17231F;--ink:#EAF2EF;--mute:#8FA39D;--line:#25352F}
+@media(prefers-color-scheme:dark){:root[data-theme=auto]{--bg:#0E1715;--card:#17231F;--ink:#EAF2EF;--mute:#8FA39D;--line:#25352F}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,Roboto,sans-serif;padding-top:env(safe-area-inset-top)}
+button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:4px 0 8px}
+#app{max-width:640px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block;animation:in .2s}@keyframes in{from{opacity:0;transform:translateX(10px)}}
+h1{font-size:28px;font-weight:800;padding:20px 0 12px;letter-spacing:-.02em}h2{font-size:18px;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.m{color:var(--mute);font-size:14px}.big{font-size:60px;font-weight:800;line-height:1;letter-spacing:-.04em}.mid{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.huge{font-size:72px;font-weight:800;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.g2 .card{margin:0}
+.cta{width:100%;min-height:60px;border-radius:20px;background:var(--acc);color:#fff;font-size:19px;font-weight:700;margin:6px 0}
+.cta.k{background:var(--ink);color:var(--bg)}.cta.s{background:var(--stop)}.cta.l{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:48px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}.chip{padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap;min-height:44px}.chip.on{background:var(--ink);color:var(--bg)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.item{display:block;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}.item b{display:block}
+.mapw{position:relative;margin-bottom:12px}.mapw canvas{width:100%;height:44vh;min-height:260px;border-radius:20px;display:block}.mapw.s canvas{height:200px;min-height:0}
+.zb{position:absolute;right:8px;top:8px;display:grid;gap:6px}.zb button{width:44px;height:44px;border-radius:12px;background:var(--card);font-size:22px;border:1px solid var(--line)}
+.nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);min-height:56px;justify-content:center}.nav i{font-style:normal;font-size:20px}.nav .on{color:var(--acc);font-weight:700}
+.nav .rec i{background:var(--acc);color:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;margin-top:-18px}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9;padding:16px 16px 40px;padding-top:calc(16px + env(safe-area-inset-top))}.sheet[hidden]{display:none}
+#toast{position:fixed;left:16px;right:16px;bottom:100px;background:var(--ink);color:var(--bg);padding:14px;border-radius:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;text-align:center}#toast.on{opacity:1}
+.av{width:72px;height:72px;border-radius:50%;background:var(--acc) center/cover;color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main id="app">
+<section class="view" id="v-home"><h1 id="hi">Hola</h1>
+ <div class="card"><p class="m">Esta semana</p><p class="big"><span id="h-km">0.0</span><small class="m"> <span class="uu">km</span></small></p><div class="bar"><i id="h-bar" style="width:0"></i></div><p class="m" id="h-g">Sin objetivo semanal</p></div>
+ <div class="g2"><div class="card"><p class="m">Tiempo</p><p class="mid" id="h-t">0:00</p></div><div class="card"><p class="m">Actividades</p><p class="mid" id="h-n">0</p></div></div>
+ <button class="cta" data-go="record">Iniciar actividad</button>
+ <div class="card"><h2>Historial</h2><div class="g2"><select id="f-s"><option value="all">Todos los deportes</option><option value="run">Correr</option><option value="walk">Caminar</option><option value="bike">Ciclismo</option><option value="hike">Senderismo</option><option value="gym">Otro</option></select><select id="f-o"><option value="date">Más recientes</option><option value="dist">Mayor distancia</option></select></div><div id="hist"></div></div></section>
+
+<section class="view" id="v-maps"><h1>Mapas</h1>
+ <div class="mapw"><canvas id="c-map"></canvas><div class="zb"><button data-z="map" data-d="1">+</button><button data-z="map" data-d="-1">−</button></div></div>
+ <button class="cta l" data-a="loc">Mi ubicación</button>
+ <div class="card"><h2>Rutas guardadas</h2><div id="routes"></div></div>
+ <p class="m">Los mapas de fondo (OpenStreetMap) necesitan Internet; las rutas se dibujan siempre. Las zonas ya vistas quedan en la caché del navegador.</p></section>
+
+<section class="view" id="v-record"><h1>Registrar</h1>
+ <div class="chips" id="sports"></div>
+ <p class="m">Distancia (<span class="uu">km</span>)</p><p class="huge" id="r-d">0.00</p>
+ <p class="m">Tiempo</p><p class="huge" id="r-t">00:00:00</p>
+ <div class="g2" style="margin-top:10px"><div class="card"><p class="m">Ritmo /<span class="uu">km</span></p><p class="mid" id="r-p">--:--</p></div><div class="card"><p class="m">Ritmo medio</p><p class="mid" id="r-pa">--:--</p></div>
+ <div class="card"><p class="m"><span class="uu">km</span>/h actual</p><p class="mid" id="r-s">0.0</p></div><div class="card"><p class="m"><span class="uu">km</span>/h medio</p><p class="mid" id="r-sa">0.0</p></div>
+ <div class="card"><p class="m">Calorías (aprox.)</p><p class="mid" id="r-k">0</p></div><div class="card"><p class="m">Inicio</p><p class="mid" id="r-i">--:--</p></div></div>
+ <div class="mapw s"><canvas id="c-rec"></canvas><div class="zb"><button data-z="rec" data-d="1">+</button><button data-z="rec" data-d="-1">−</button></div></div>
+ <p class="m" id="r-st">Al iniciar se pedirá permiso de ubicación. Se usa solo para medir tu recorrido y nunca sale del teléfono. Las calorías son estimaciones, no mediciones médicas.</p>
+ <button class="cta" id="b-go" data-a="start">Iniciar</button><button class="cta k" id="b-pa" data-a="pause" hidden>Pausar</button><button class="cta s" id="b-st" data-a="stop" hidden>Finalizar</button></section>
+
+<section class="view" id="v-prog"><h1>Progreso</h1>
+ <div class="g2"><div class="card"><p class="m">Distancia total</p><p class="mid" id="p-d">0</p></div><div class="card"><p class="m">Tiempo total</p><p class="mid" id="p-t">0:00</p></div>
+ <div class="card"><p class="m">Ritmo medio</p><p class="mid" id="p-p">--:--</p></div><div class="card"><p class="m">Velocidad media</p><p class="mid" id="p-s">0.0</p></div></div>
+ <div class="card"><h2>Distancia semanal</h2><div id="ch-w"></div><p class="m" id="cmp"></p></div>
+ <div class="card"><h2>Distancia mensual</h2><div id="ch-m"></div></div>
+ <div class="card"><h2>Tiempo semanal (h)</h2><div id="ch-t"></div></div>
+ <div class="card"><h2>Récords</h2><div id="recs"></div></div>
+ <div class="card"><h2>Objetivos y retos</h2><div id="goals"></div>
+  <select id="g-k"><option value="km">Distancia (km)</option><option value="n">Nº de entrenamientos</option></select>
+  <select id="g-p"><option value="week">Esta semana</option><option value="month">Este mes</option></select>
+  <input id="g-t" type="number" min="1" placeholder="Meta (ej. 20)"><input id="g-n" placeholder="Nombre del reto (opcional)">
+  <button class="cta" data-a="goal">Crear objetivo</button></div></section>
+
+<section class="view" id="v-prof"><h1>Perfil</h1>
+ <div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="av" id="av">P</div><div><p class="mid" id="pn">Atleta</p><p class="m" id="since"></p></div></div>
+  <p class="m" id="pstat" style="margin-top:8px"></p></div>
+ <div class="card"><label class="m">Foto</label><input type="file" id="photo" accept="image/*">
+  <label class="m">Nombre</label><input id="f-n"><label class="m">Edad</label><input id="f-a" type="number">
+  <label class="m">Peso en kg (opcional, mejora las calorías)</label><input id="f-w" type="number"><label class="m">Altura en cm (opcional)</label><input id="f-h" type="number">
+  <label class="m">Deporte favorito</label><select id="f-f"></select><button class="cta" data-a="saveprof">Guardar perfil</button></div>
+ <div class="card"><h2>Ajustes</h2><button class="cta l" data-a="theme">Cambiar tema claro/oscuro</button><button class="cta l" data-a="units">Unidades: <b class="uu2">km</b></button><button class="cta l" data-a="notif">Activar notificaciones de objetivos</button></div>
+ <div class="card"><h2>Cronómetro</h2><p class="huge" id="sw">00:00.0</p><div class="g2"><button class="cta k" data-a="sw">Iniciar / parar</button><button class="cta l" data-a="swr">Reiniciar</button></div></div>
+ <div class="card"><h2>Cuenta regresiva</h2><input id="cd-m" type="number" min="1" placeholder="Minutos"><p class="mid" id="cd">00:00</p><button class="cta k" data-a="cd">Iniciar cuenta</button></div>
+ <div class="card"><h2>Datos</h2><button class="cta l" data-a="backup">Exportar copia de seguridad</button><label class="m">Importar copia (.json) o rutas (.gpx)</label><input type="file" id="imp" accept=".json,.gpx" multiple></div></section>
+</main>
+<div class="sheet" id="sheet" hidden></div><div id="toast"></div>
+<nav class="nav"><button data-go="home" class="on"><i>⌂</i>Inicio</button><button data-go="maps"><i>◎</i>Mapas</button><button data-go="record" class="rec"><i>●</i>Registrar</button><button data-go="prog"><i>▤</i>Progreso</button><button data-go="prof"><i>☺</i>Perfil</button></nav>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+/* ---- Base de datos local (IndexedDB) ---- */
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('pace',1);r.onupgradeneeded=()=>{r.result.createObjectStore('acts',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(s,m,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction(s,m),o=f(t.objectStore(s));t.oncomplete=()=>ok(o&&o.result);t.onerror=()=>no(t.error)})};
+const put=(s,v,k)=>tx(s,'readwrite',o=>k===undefined?o.put(v):o.put(v,k)),rm=(s,k)=>tx(s,'readwrite',o=>o.delete(k)),all=s=>tx(s,'readonly',o=>o.getAll()),get=(s,k)=>tx(s,'readonly',o=>o.get(k));
+/* ---- Estado y utilidades ---- */
+const S={u:'km',sport:'run',prof:{},goals:[],acts:[],run:null,view:'home'};
+const SP={run:['Correr',9.8],walk:['Caminar',3.5],bike:['Ciclismo',7.5],hike:['Senderismo',6],gym:['Otro',5]};
+const f2=n=>String(n).padStart(2,'0'),fT=ms=>{const s=Math.floor(ms/1000);return f2(s/3600|0)+':'+f2(s%3600/60|0)+':'+f2(s%60)};
+const dist=m=>S.u=='mi'?m/1609.344:m/1000,fd=m=>dist(m).toFixed(2),sp=(m,ms)=>ms>0?(dist(m)/(ms/36e5)).toFixed(1):'0.0';
+const fp=(m,ms,min=20)=>{if(m<min||ms<=0)return'--:--';const s=Math.round(ms/1000/dist(m));return f2(s/60|0)+':'+f2(s%60)};
+const fdate=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const kc=(s,m,ms)=>Math.round(SP[s][1]*(+S.prof.w||70)*ms/36e5);
+const hv=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+const ws=(t=Date.now())=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()},m0=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.i);toast.i=setTimeout(()=>t.classList.remove('on'),3500)};
+const notify=(t,b)=>{toast(t+' '+b);try{Notification.permission=='granted'&&new Notification(t,{body:b})}catch(e){}};
+const save=()=>put('kv',{u:S.u,theme:document.documentElement.dataset.theme,sport:S.sport},'set');
+const dl=(n,t,ty='application/json')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click()};
+/* ---- Mapa propio sobre teselas OpenStreetMap (sin claves ni librerías) ---- */
+const TC={},M={};
+function mkMap(cv){const m={z:3,lat:20,lon:0,line:[],me:null,drag:null};
+ const PX=(lo,la,z)=>{const s=Math.sin(la*Math.PI/180),n=2**z*256;return[(lo+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
+ const UN=(x,y,z)=>{const n=2**z*256;return[x/n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI]};
+ m.draw=()=>{const w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight;if(!w)return;const g=cv.getContext('2d'),z=m.z,n=2**z;g.fillStyle='#cfd8d4';g.fillRect(0,0,w,h);
+  const[cx,cy]=PX(m.lon,m.lat,z),ox=cx-w/2,oy=cy-h/2;
+  for(let x=Math.floor(ox/256);x<=Math.floor((ox+w)/256);x++)for(let y=Math.floor(oy/256);y<=Math.floor((oy+h)/256);y++){if(y<0||y>=n)continue;const k=z+'/'+(((x%n)+n)%n)+'/'+y;let i=TC[k];if(!i){i=TC[k]=new Image();i.src='https://tile.openstreetmap.org/'+k+'.png';i.onload=()=>m.draw()}if(i.complete&&i.naturalWidth)g.drawImage(i,x*256-ox,y*256-oy)}
+  const P=p=>{const[a,b]=PX(p[1],p[0],z);return[a-ox,b-oy]};
+  if(m.line.length>1){g.beginPath();m.line.forEach((p,i)=>{const[a,b]=P(p);i?g.lineTo(a,b):g.moveTo(a,b)});g.strokeStyle='#FF5A1F';g.lineWidth=5;g.lineJoin='round';g.stroke()}
+  const dot=(p,c)=>{if(!p)return;const[a,b]=P(p);g.beginPath();g.arc(a,b,8,0,7);g.fillStyle=c;g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()};
+  if(m.line.length){dot(m.line[0],'#1E9E5A');m.line.length>1&&dot(m.line[m.line.length-1],'#C62828')}dot(m.me,'#1E6FFF');
+  g.fillStyle='#000b';g.font='10px sans-serif';g.fillText('© OpenStreetMap',6,h-6)};
+ m.fit=()=>{const l=m.line;if(!l.length)return m.draw();const la=l.map(p=>p[0]),lo=l.map(p=>p[1]),[a,b,c,d]=[Math.min(...la),Math.max(...la),Math.min(...lo),Math.max(...lo)];m.lat=(a+b)/2;m.lon=(c+d)/2;const w=cv.clientWidth||300,h=cv.clientHeight||200;let z=18;for(;z>2;z--){const p=PX(c,b,z),q=PX(d,a,z);if(q[0]-p[0]<w-60&&q[1]-p[1]<h-60)break}m.z=z;m.draw()};
+ m.zoom=d=>{m.z=Math.max(2,Math.min(19,m.z+d));m.draw()};
+ cv.style.touchAction='none';cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);m.drag=[e.clientX,e.clientY]};
+ cv.onpointermove=e=>{if(!m.drag)return;const[cx,cy]=PX(m.lon,m.lat,m.z);[m.lon,m.lat]=UN(cx-(e.clientX-m.drag[0]),cy-(e.clientY-m.drag[1]),m.z);m.drag=[e.clientX,e.clientY];m.draw()};
+ cv.onpointerup=cv.onpointercancel=()=>m.drag=null;cv.onwheel=e=>{e.preventDefault();m.zoom(e.deltaY<0?1:-1)};return m}
+/* ---- GPS y registro ---- */
+const el=()=>{const r=S.run;return r?r.acc+(r.paused?0:Date.now()-r.t0):0};
+function start(){if(S.run)return;if(!navigator.geolocation)return toast('Este dispositivo no ofrece GPS en el navegador.');
+ const r=S.run={sport:S.sport,start:Date.now(),acc:0,t0:Date.now(),paused:false,pts:[],cum:0,last:null,lt:0};
+ r.w=navigator.geolocation.watchPosition(onPos,e=>{$('#r-st').textContent=e.code==1?'Permiso de ubicación denegado. Actívalo en los ajustes del teléfono para registrar.':'Esperando señal GPS…'},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+ r.iv=setInterval(tick,1000);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>r.wl=l)}catch(e){}
+ $('#r-i').textContent=new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});$('#r-st').textContent='Buscando señal GPS… Mantén la pantalla encendida: el navegador suspende el GPS con la pantalla apagada (ver nota de limitaciones).';
+ ['#b-go'].forEach(s=>$(s).hidden=true);$('#b-pa').hidden=$('#b-st').hidden=false;tick()}
+function onPos(p){const r=S.run;if(!r||r.paused)return;const c=p.coords;$('#r-st').textContent='GPS activo · precisión ±'+Math.round(c.accuracy)+' m';if(c.accuracy>35)return;const q=[c.latitude,c.longitude];
+ if(r.last){const d=hv(r.last,q),dt=(p.timestamp-r.lt)/1000;if(d<3||(dt>0&&d/dt>(r.sport=='bike'?25:9)))return;r.cum+=d}r.last=q;r.lt=p.timestamp;
+ r.pts.push([+q[0].toFixed(6),+q[1].toFixed(6),p.timestamp,Math.round(r.cum),el()]);M.rec.line=r.pts;M.rec.me=q;M.rec.lat=q[0];M.rec.lon=q[1];if(r.pts.length==1)M.rec.z=17;M.rec.draw();tick()}
+function tick(){const r=S.run;if(!r)return;const t=el(),q=r.pts,i=q.length-1;let cp='--:--',cs='0.0';
+ if(i>0&&t-q[i][4]<20000){let k=i;while(k>0&&q[i][4]-q[k][4]<20000)k--;const dm=q[i][3]-q[k][3],dt=q[i][4]-q[k][4];cp=fp(dm,dt,5);cs=sp(dm,dt)}
+ $('#r-d').textContent=fd(r.cum);$('#r-t').textContent=fT(t);$('#r-p').textContent=cp;$('#r-s').textContent=cs;$('#r-pa').textContent=fp(r.cum,t);$('#r-sa').textContent=sp(r.cum,t);$('#r-k').textContent=kc(r.sport,r.cum,t)}
+function pause(){const r=S.run;if(!r)return;if(r.paused){r.paused=false;r.t0=Date.now();r.last=null;$('#b-pa').textContent='Pausar'}else{r.acc+=Date.now()-r.t0;r.paused=true;$('#b-pa').textContent='Reanudar'}}
+async function stop(){const r=S.run;if(!r||!confirm('¿Finalizar la actividad?'))return;const t=el();navigator.geolocation.clearWatch(r.w);clearInterval(r.iv);try{r.wl&&r.wl.release()}catch(e){}S.run=null;
+ $('#b-go').hidden=false;$('#b-pa').hidden=$('#b-st').hidden=true;$('#b-pa').textContent='Pausar';M.rec.line=[];M.rec.me=null;
+ if(r.cum<10||r.pts.length<2){toast('Distancia insuficiente: la actividad no se guardó.');return}
+ const a={id:uid(),name:SP[r.sport][0]+' del '+fdate(r.start),desc:'',sport:r.sport,start:r.start,dist:r.cum,time:t,kcal:kc(r.sport,r.cum,t),pts:r.pts};
+ await put('acts',a);S.acts.push(a);R();checkGoals();go('home');openAct(a.id)}
+/* ---- Cálculos ---- */
+function seg(p,D){let b=1e12,j=0;for(let i=0;i<p.length;i++){while(j<p.length&&p[j][3]-p[i][3]<D)j++;if(j>=p.length)break;b=Math.min(b,p[j][4]-p[i][4])}return b<1e12?b:null}
+const sum=(l,f)=>l.reduce((s,a)=>s+f(a),0),grp=(l,key,f)=>{const o={};l.forEach(a=>{const k=key(a.start);o[k]=(o[k]||0)+f(a)});return o};
+function bars(v,l){const mx=Math.max(...v,1e-9),w=320/v.length;return'<svg viewBox="0 0 320 120" width="100%">'+v.map((x,i)=>`<rect x="${i*w+6}" y="${95-x/mx*70}" width="${w-12}" height="${x/mx*70}" rx="5" fill="#FF5A1F"/><text x="${i*w+w/2}" y="${90-x/mx*70}" font-size="10" text-anchor="middle" fill="currentColor">${x?+x.toFixed(1):''}</text><text x="${i*w+w/2}" y="112" font-size="10" text-anchor="middle" fill="currentColor" opacity=".6">${l[i]}</text>`).join('')+'</svg>'}
+function gp(g){const s=g.per=='week'?ws():m0(Date.now()),n=new Date(s),e=g.per=='week'?s+6048e5:new Date(n.getFullYear(),n.getMonth()+1,1).getTime(),l=S.acts.filter(a=>a.start>=s&&a.start<e&&(g.sport=='all'||g.sport==a.sport));return{s,v:g.kind=='km'?sum(l,a=>a.dist)/1000:l.length,left:Math.max(0,Math.ceil((e-Date.now())/864e5))}}
+function checkGoals(){let ch=0;S.goals.forEach(g=>{const p=gp(g);if(p.v>=g.t&&g.dk!==p.s){g.dk=p.s;ch=1;notify('¡Objetivo cumplido!',g.name)}});ch&&put('kv',S.goals,'goals')}
+/* ---- Interfaz ---- */
+function R(){const A=S.acts,h=new Date().getHours();$('#hi').textContent=(h<6||h>=20?'Buenas noches':h<13?'Buenos días':'Buenas tardes')+(S.prof.n?', '+S.prof.n:'');
+ $$('.uu').forEach(e=>e.textContent=S.u);$$('.uu2').forEach(e=>e.textContent=S.u);
+ const w=A.filter(a=>a.start>=ws()),g=S.goals.find(g=>g.kind=='km'&&g.per=='week'),gv=g?gp(g):null;
+ $('#h-km').textContent=fd(sum(w,a=>a.dist));$('#h-t').textContent=fT(sum(w,a=>a.time)).replace(/^00:/,'');$('#h-n').textContent=w.length;
+ $('#h-bar').style.width=g?Math.min(100,gv.v/g.t*100)+'%':'0';$('#h-g').textContent=g?`${gv.v.toFixed(1)} de ${g.t} km · quedan ${gv.left} días`:'Crea un objetivo semanal en Progreso';
+ let L=A.filter(a=>$('#f-s').value=='all'||a.sport==$('#f-s').value);L.sort((a,b)=>$('#f-o').value=='dist'?b.dist-a.dist:b.start-a.start);
+ $('#hist').innerHTML=L.map(a=>`<button class="item" data-id="${a.id}"><b>${E(a.name)}</b><span class="m">${SP[a.sport][0]} · ${fdate(a.start)} · ${fd(a.dist)} ${S.u} · ${fT(a.time)} · ${fp(a.dist,a.time)}/${S.u}</span></button>`).join('')||'<p class="m">Aún no hay actividades. Pulsa «Iniciar actividad».</p>';
+ $('#routes').innerHTML=[...A].sort((a,b)=>b.start-a.start).map(a=>`<button class="item" data-route="${a.id}"><b>${E(a.name)}</b><span class="m">${fd(a.dist)} ${S.u}</span></button>`).join('')||'<p class="m">Sin rutas guardadas.</p>';
+ const T=sum(A,a=>a.time),D=sum(A,a=>a.dist);$('#p-d').textContent=fd(D)+' '+S.u;$('#p-t').textContent=fT(T);$('#p-p').textContent=fp(D,T);$('#p-s').textContent=sp(D,T);
+ const W=[],Wl=[],Mo=[],Ml=[],Wt=[];for(let i=7;i>=0;i--){const s=ws()-i*6048e5;W.push(dist(sum(A.filter(a=>ws(a.start)==s),a=>a.dist)));Wt.push(sum(A.filter(a=>ws(a.start)==s),a=>a.time)/36e5);Wl.push(new Date(s).getDate()+'/'+(new Date(s).getMonth()+1))}
+ for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const s=m0(d);Mo.push(dist(sum(A.filter(a=>m0(a.start)==s),a=>a.dist)));Ml.push(d.toLocaleDateString('es',{month:'short'}))}
+ $('#ch-w').innerHTML=bars(W,Wl);$('#ch-m').innerHTML=bars(Mo,Ml);$('#ch-t').innerHTML=bars(Wt,Wl);$('#cmp').textContent=`Esta semana ${W[7].toFixed(1)} ${S.u} frente a ${W[6].toFixed(1)} ${S.u} la anterior.`;
+ const rc=[],b=(n,D)=>{let v=null;A.forEach(a=>{const x=seg(a.pts,D);if(x&&(v===null||x<v))v=x});rc.push([n,v?fT(v).replace(/^00:/,''):'—'])};b('Mejor kilómetro',1000);b('Mejor 5K',5000);b('Mejor 10K',10000);
+ const mx=(f)=>A.length?Math.max(...A.map(f)):0,wk=grp(A,ws,a=>a.dist),mn=grp(A,m0,a=>1);
+ rc.push(['Mayor distancia',A.length?fd(mx(a=>a.dist))+' '+S.u:'—'],['Mayor duración',A.length?fT(mx(a=>a.time)):'—'],['Mayor distancia semanal',A.length?fd(Math.max(...Object.values(wk)))+' '+S.u:'—'],['Más entrenos en un mes',A.length?Math.max(...Object.values(mn)):'—']);
+ $('#recs').innerHTML=rc.map(r=>`<div class="item" style="display:flex;justify-content:space-between"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ $('#goals').innerHTML=S.goals.map(g=>{const p=gp(g),pc=Math.min(100,Math.round(p.v/g.t*100));return`<div class="item"><b>${E(g.name)}</b><div class="bar"><i style="width:${pc}%"></i></div><span class="m">${p.v.toFixed(g.kind=='km'?1:0)} / ${g.t} ${g.kind=='km'?'km':'entrenos'} · ${pc}% · quedan ${p.left} días</span> <button class="chip" data-gd="${g.id}">Eliminar</button></div>`}).join('')||'<p class="m">Aún no hay objetivos.</p>';
+ $('#pn').textContent=S.prof.n||'Atleta';$('#since').textContent='Miembro desde '+fdate(S.prof.since);$('#pstat').textContent=`${A.length} actividades · ${fd(D)} ${S.u} · ${fT(T)}`;
+ const av=$('#av');av.style.backgroundImage=S.prof.photo?`url(${S.prof.photo})`:'';av.textContent=S.prof.photo?'':(S.prof.n||'P')[0].toUpperCase();
+ $('#f-n').value=S.prof.n||'';$('#f-a').value=S.prof.a||'';$('#f-w').value=S.prof.w||'';$('#f-h').value=S.prof.h||'';$('#f-f').value=S.prof.f||'run';
+ $('#sports').innerHTML=Object.entries(SP).map(([k,v])=>`<button class="chip${k==S.sport?' on':''}" data-sport="${k}">${v[0]}</button>`).join('')}
+function go(v){S.view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));$$('.nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go==v));scrollTo(0,0);
+ if(v=='maps'){const m=M.map;if(!m.line.length&&S.acts.length){m.line=S.acts[S.acts.length-1].pts.map(p=>p)}setTimeout(()=>m.fit(),50)}if(v=='record')setTimeout(()=>M.rec.draw(),50)}
+function openAct(id){const a=S.acts.find(x=>x.id==id);if(!a)return;const s=$('#sheet');s.hidden=false;
+ s.innerHTML=`<button class="cta l" data-a="close">Cerrar</button><h2>Resumen</h2><input id="d-n" value="${E(a.name)}"><textarea id="d-d" rows="3" placeholder="Descripción">${E(a.desc)}</textarea>
+ <select id="d-s">${Object.entries(SP).map(([k,v])=>`<option value="${k}"${k==a.sport?' selected':''}>${v[0]}</option>`).join('')}</select>
+ <div class="mapw"><canvas id="c-det"></canvas><div class="zb"><button data-z="det" data-d="1">+</button><button data-z="det" data-d="-1">−</button></div></div>
+ <div class="g2"><div class="card"><p class="m">Distancia</p><p class="mid">${fd(a.dist)} ${S.u}</p></div><div class="card"><p class="m">Tiempo</p><p class="mid">${fT(a.time)}</p></div><div class="card"><p class="m">Ritmo medio</p><p class="mid">${fp(a.dist,a.time)}/${S.u}</p></div><div class="card"><p class="m">Velocidad media</p><p class="mid">${sp(a.dist,a.time)} ${S.u}/h</p></div><div class="card"><p class="m">Calorías aprox.</p><p class="mid">${a.kcal}</p></div><div class="card"><p class="m">Inicio</p><p class="mid">${new Date(a.start).toLocaleString('es',{dateStyle:'short',timeStyle:'short'})}</p></div></div>
+ <p class="m">Calorías estimadas; no son una medición médica. Puntos GPS: ${a.pts.length}</p>
+ <button class="cta" data-a="dsave" data-id="${a.id}">Guardar cambios</button><button class="cta k" data-a="gpx" data-id="${a.id}">Exportar GPX</button><button class="cta s" data-a="del" data-id="${a.id}">Eliminar</button>`;
+ M.det=mkMap($('#c-det'));M.det.line=a.pts;setTimeout(()=>M.det.fit(),50)}
+/* ---- GPX ---- */
+const gx=a=>`<?xml version="1.0"?><gpx version="1.1" creator="PACE" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${E(a.name)}</name><trkseg>${a.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]?`<time>${new Date(p[2]).toISOString()}</time>`:''}</trkpt>`).join('')}</trkseg></trk></gpx>`;
+function pgpx(txt,nm){const x=new DOMParser().parseFromString(txt,'application/xml'),pts=[];let c=0,t0=0,l=null;
+ x.querySelectorAll('trkpt').forEach(e=>{const p=[+e.getAttribute('lat'),+e.getAttribute('lon')],tm=Date.parse(e.querySelector('time')?.textContent)||0;if(l)c+=hv(l,p);l=p;t0=t0||tm;pts.push([p[0],p[1],tm,Math.round(c),tm?tm-t0:0])});
+ if(pts.length<2)throw 0;const t=pts[pts.length-1][4];return{id:uid(),name:x.querySelector('trk > name')?.textContent||nm,desc:'',sport:'run',start:t0||Date.now(),dist:c,time:t,kcal:kc('run',c,t),pts}}
+/* ---- Eventos ---- */
+let sw={a:0,t:0,on:0,i:0},cd={i:0};
+document.addEventListener('click',async e=>{const T=e.target,q=s=>T.closest(s);let x;
+ if(x=q('[data-go]'))return go(x.dataset.go);
+ if(x=q('[data-sport]')){if(S.run)return toast('Finaliza la actividad para cambiar de deporte.');S.sport=x.dataset.sport;save();return R()}
+ if(x=q('[data-z]'))return M[x.dataset.z].zoom(+x.dataset.d);
+ if(x=q('[data-id]:not([data-a])'))return openAct(x.dataset.id);
+ if(x=q('[data-route]')){const a=S.acts.find(a=>a.id==x.dataset.route);M.map.line=a.pts;M.map.fit();return scrollTo(0,0)}
+ if(x=q('[data-gd]')){S.goals=S.goals.filter(g=>g.id!=x.dataset.gd);await put('kv',S.goals,'goals');return R()}
+ if(!(x=q('[data-a]')))return;const a=x.dataset.a,id=x.dataset.id;
+ if(a=='start')start();else if(a=='pause')pause();else if(a=='stop')stop();
+ else if(a=='close'){$('#sheet').hidden=true;R()}
+ else if(a=='dsave'){const o=S.acts.find(z=>z.id==id);o.name=$('#d-n').value||o.name;o.desc=$('#d-d').value;o.sport=$('#d-s').value;o.kcal=kc(o.sport,o.dist,o.time);await put('acts',o);toast('Guardado');R()}
+ else if(a=='del'){if(confirm('¿Eliminar esta actividad?')){await rm('acts',id);S.acts=S.acts.filter(z=>z.id!=id);$('#sheet').hidden=true;R()}}
+ else if(a=='gpx'){const o=S.acts.find(z=>z.id==id);dl(o.name.replace(/\W+/g,'_')+'.gpx',gx(o),'application/gpx+xml')}
+ else if(a=='loc')navigator.geolocation.getCurrentPosition(p=>{const m=M.map;m.me=[p.coords.latitude,p.coords.longitude];m.lat=m.me[0];m.lon=m.me[1];m.z=16;m.draw()},()=>toast('No se pudo obtener la ubicación. Revisa el permiso.'),{enableHighAccuracy:true,timeout:20000});
+ else if(a=='goal'){const t=+$('#g-t').value;if(!t)return toast('Escribe una meta numérica.');const k=$('#g-k').value,p=$('#g-p').value;S.goals.push({id:uid(),kind:k,per:p,t,sport:'all',name:$('#g-n').value||`${t} ${k=='km'?'km':'entrenos'} ${p=='week'?'esta semana':'este mes'}`});await put('kv',S.goals,'goals');$('#g-t').value=$('#g-n').value='';checkGoals();R()}
+ else if(a=='saveprof'){Object.assign(S.prof,{n:$('#f-n').value,a:$('#f-a').value,w:$('#f-w').value,h:$('#f-h').value,f:$('#f-f').value});await put('kv',S.prof,'prof');toast('Perfil guardado');R()}
+ else if(a=='theme'){const d=document.documentElement,dk=d.dataset.theme=='dark'||(d.dataset.theme=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);d.dataset.theme=dk?'light':'dark';save()}
+ else if(a=='units'){S.u=S.u=='km'?'mi':'km';save();R()}
+ else if(a=='notif'){Notification.requestPermission().then(p=>toast(p=='granted'?'Notificaciones activadas':'Permiso denegado')).catch(()=>toast('Este navegador no admite notificaciones.'))}
+ else if(a=='sw'){if(sw.on){sw.a+=performance.now()-sw.t;clearInterval(sw.i)}else{sw.t=performance.now();sw.i=setInterval(()=>{const t=sw.a+performance.now()-sw.t;$('#sw').textContent=f2(t/6e4|0)+':'+f2(t/1e3%60|0)+'.'+(t/100%10|0)},100)}sw.on=!sw.on}
+ else if(a=='swr'){clearInterval(sw.i);sw={a:0,t:0,on:0,i:0};$('#sw').textContent='00:00.0'}
+ else if(a=='cd'){clearInterval(cd.i);let s=Math.round(60*(+$('#cd-m').value));if(!s)return toast('Indica los minutos.');const end=Date.now()+s*1e3;cd.i=setInterval(()=>{const r=Math.max(0,Math.round((end-Date.now())/1e3));$('#cd').textContent=f2(r/60|0)+':'+f2(r%60);if(!r){clearInterval(cd.i);navigator.vibrate&&navigator.vibrate([400,200,400]);notify('Cuenta regresiva','¡Tiempo!')}},250)}
+ else if(a=='backup')dl('pace-copia-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({acts:S.acts,prof:S.prof,goals:S.goals,u:S.u}))});
+$('#f-s').onchange=$('#f-o').onchange=R;
+$('#photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await createImageBitmap(f),c=document.createElement('canvas');c.width=c.height=160;const s=Math.min(b.width,b.height);c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,160,160);S.prof.photo=c.toDataURL('image/jpeg',.8);await put('kv',S.prof,'prof');R()};
+$('#imp').onchange=async e=>{let n=0;for(const f of e.target.files){try{const t=await f.text();let l;if(f.name.endsWith('.gpx'))l=[pgpx(t,f.name.replace(/\.gpx$/i,''))];else{const j=JSON.parse(t);l=j.acts||[];if(j.prof&&!S.prof.n)Object.assign(S.prof,j.prof);(j.goals||[]).forEach(g=>S.goals.some(z=>z.id==g.id)||S.goals.push(g))}
+ for(const a of l)if(!S.acts.some(z=>z.id==a.id)){await put('acts',a);S.acts.push(a);n++}}catch(x){toast('Archivo no válido: '+f.name)}}await put('kv',S.prof,'prof');await put('kv',S.goals,'goals');toast(n+' actividades importadas');R()};
+/* ---- Arranque ---- */
+(async()=>{$('#f-f').innerHTML=Object.entries(SP).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+ M.map=mkMap($('#c-map'));M.rec=mkMap($('#c-rec'));
+ try{S.acts=await all('acts');S.goals=await get('kv','goals')||[];S.prof=await get('kv','prof')||{};const c=await get('kv','set');if(c){S.u=c.u||'km';S.sport=c.sport||'run';document.documentElement.dataset.theme=c.theme||'auto'}
+  if(!S.prof.since){S.prof.since=Date.now();await put('kv',S.prof,'prof')}}catch(e){toast('No se pudo abrir el almacenamiento local.')}
+ R();checkGoals();go('home');navigator.storage&&navigator.storage.persist&&navigator.storage.persist()})();
+</script></body></html>
